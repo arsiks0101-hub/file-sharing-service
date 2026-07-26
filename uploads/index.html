@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Файлообменник</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            text-align: center;
+            background: #f4f4f9;
+        }
+        .drop-zone {
+            border: 2px dashed #007BFF;
+            padding: 40px;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .drop-zone.dragover {
+            background: #e3f2fd;
+            border-color: #0056b3;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        button {
+            margin-top: 15px;
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📁 Простой файлообменник</h1>
+
+    <!-- Форма отправки файлов -->
+    <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+        <div class="drop-zone" id="dropZone">
+            <p>Перетащите файл сюда или кликните, чтобы выбрать</p>
+            <input type="file" id="fileInput" name="file" required>
+        </div>
+        <button type="submit" id="submitBtn" style="display: none;">Загрузить файл</button>
+    </form>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Клик по зоне открывает выбор файла
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // Подсветка при перетаскивании
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        // Обработка сброса файла
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                showFileName(e.dataTransfer.files[0].name);
+            }
+        });
+
+        // Обработка обычного выбора через диалоговое окно
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                showFileName(fileInput.files[0].name);
+            }
+        });
+
+        function fileName(name) {
+            dropZone.querySelector('p').textContent = `Выбран файл: ${name}`;
+            submitBtn.style.display = 'inline-block';
+        }
+        
+        function showFileName(name) {
+            dropZone.querySelector('p').textContent = `Выбран файл: ${name}`;
+            submitBtn.style.display = 'inline-block';
+        }
+    </script>
+
+</body>
+</html>
