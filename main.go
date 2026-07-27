@@ -2,60 +2,76 @@ package main
 
 import (
 	"fmt"
+	"html/template"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 )
 
+const uploadDir = "./uploads"
+
 func main() {
-	// 1. Создаем папку "uploads" при запуске, если её еще нет
-	uploadDir := "./uploads"
 	os.MkdirAll(uploadDir, 0755)
 
-	// Главная страница (отдает наш index.html)
+	// Главная страница: считываем папку и рендерим index.html
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "index.html")
+		entries, err := os.ReadDir(uploadDir)
+		if err != nil {
+			http.Error(w, "Не удалось прочитать директорию", http.StatusInternalServerError)
+			return
+		}
+
+		var files []string
+		for _, entry := range entries {
+			if !entry.IsDir() {
+				files = append(files, entry.Name())
+			}
+		}
+
+		// Загружаем HTML из отдельного файла index.html
+		tmpl, err := template.ParseFiles("index.html")
+		if err != nil {
+			http.Error(w, "Не удалось загрузить index.html: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// Передаем массив файлов в шаблон
+		tmpl.Execute(w, files)
 	})
 
-	// 2. Обработчик загрузки файла
+	// Обработчик загрузки файла
 	http.HandleFunc("/upload", func(w http.ResponseWriter, r *http.Request) {
-		// Проверяем, что запрос действительно отправлен методом POST
 		if r.Method != http.MethodPost {
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 
-		// Получаем файл из запроса по имени поля "file" (оно указано в input в HTML)
+		r.ParseMultipartForm(10 << 20) // Лимит 10 MB
+
 		file, header, err := r.FormFile("file")
 		if err != nil {
 			http.Error(w, "Не удалось получить файл", http.StatusBadRequest)
 			return
 		}
-		defer file.Close() // Закрываем файл в самом конце, чтобы не было утечки памяти
+		defer file.Close()
 
-		// Создаем путь, куда сохранить файл (папка uploads + имя файла)
 		dstPath := filepath.Join(uploadDir, header.Filename)
-
-		// Создаем пустой файл на диске сервера
 		dst, err := os.Create(dstPath)
 		if err != nil {
-			http.Error(w, "Не удалось сохранить файл на сервере", http.StatusInternalServerError)
+			http.Error(w, "Не удалось сохранить файл", http.StatusInternalServerError)
 			return
 		}
 		defer dst.Close()
 
-		// Копируем содержимое из запроса в наш новый файл на диске
 		if _, err := io.Copy(dst, file); err != nil {
-			http.Error(w, "Ошибка при копировании файла", http.StatusInternalServerError)
+			http.Error(w, "Ошибка записи", http.StatusInternalServerError)
 			return
 		}
 
-		// После успешной загрузки возвращаем пользователя обратно на главную страницу
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
 
-	// Запуск сервера
 	fmt.Println("Сервер запущен на http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }

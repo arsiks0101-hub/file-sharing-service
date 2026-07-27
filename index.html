@@ -12,6 +12,13 @@
             text-align: center;
             background: #f4f4f9;
         }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
         .drop-zone {
             border: 2px dashed #007BFF;
             padding: 40px;
@@ -39,20 +46,47 @@
         button:hover {
             background: #0056b3;
         }
+        ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+        li {
+            padding: 10px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
     </style>
 </head>
 <body>
 
-    <h1>📁 Простой файлообменник</h1>
+    <div class="card">
+        <h1>📁 Простой файлообменник</h1>
 
-    <!-- Форма отправки файлов -->
-    <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
-        <div class="drop-zone" id="dropZone">
-            <p>Перетащите файл сюда или кликните, чтобы выбрать</p>
-            <input type="file" id="fileInput" name="file" required>
-        </div>
-        <button type="submit" id="submitBtn" style="display: none;">Загрузить файл</button>
-    </form>
+        <!-- Форма отправки файлов -->
+        <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+            <div class="drop-zone" id="dropZone">
+                <p>Перетащите файл сюда или кликните, чтобы выбрать</p>
+                <input type="file" id="fileInput" name="file" required>
+            </div>
+            <button type="submit" id="submitBtn" style="display: none;">Загрузить файл</button>
+        </form>
+    </div>
+
+    <!-- Блок со списком файлов -->
+    <div class="card">
+        <h2>📄 Файлы в директории:</h2>
+        <ul>
+            {{range .}}
+                <li>{{.}}</li>
+            {{else}}
+                <li>Папка пуста или файлов нет</li>
+            {{end}}
+        </ul>
+    </div>
 
     <script>
         const dropZone = document.getElementById('dropZone');
@@ -90,11 +124,6 @@
             }
         });
 
-        function fileName(name) {
-            dropZone.querySelector('p').textContent = `Выбран файл: ${name}`;
-            submitBtn.style.display = 'inline-block';
-        }
-        
         function showFileName(name) {
             dropZone.querySelector('p').textContent = `Выбран файл: ${name}`;
             submitBtn.style.display = 'inline-block';
