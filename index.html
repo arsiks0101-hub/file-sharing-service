@@ -128,6 +128,16 @@
             dropZone.querySelector('p').textContent = `Выбран файл: ${name}`;
             submitBtn.style.display = 'inline-block';
         }
+
+         form.addEventListener('submit', (e) => {
+            if (!fileInput.files.length) {
+                e.preventDefault();
+                alert('Сначала выберите файл');
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Загрузка...';
+        });
     </script>
 
 </body>
